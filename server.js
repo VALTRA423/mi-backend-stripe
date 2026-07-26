@@ -1,7 +1,10 @@
 const express = require('express');
-const app = express();
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+const cors = require('cors'); // 👈 Se agrega CORS
+const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY || 'sk_test_51RNE1B2MK8uylB1W2X24xH1f6xP908zX... AQUI_TU_KEY');
 
+const app = express();
+
+app.use(cors()); // 👈 Permite peticiones desde Flutter Web/Chrome
 app.use(express.json());
 
 app.post('/create-checkout-session', async (req, res) => {
@@ -21,15 +24,15 @@ app.post('/create-checkout-session', async (req, res) => {
         },
       ],
       mode: 'payment',
-      success_url: 'https://google.com',
-      cancel_url: 'https://google.com',
+      success_url: 'https://checkout.stripe.dev/success',
+      cancel_url: 'https://checkout.stripe.dev/cancel',
     });
 
     res.json({ url: session.url });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 });
 
 const PORT = process.env.PORT || 4242;
-app.listen(PORT, () => console.log(`Node server listening on port ${PORT}!`));
+app.listen(PORT, () => console.log(`Servidor activo en el puerto ${PORT}`));
